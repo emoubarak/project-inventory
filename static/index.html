@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Inventory</title>
+<meta name="description" content="Every project: where it runs, its links, hosts, services, emails, and what needs fixing">
+<meta name="theme-color" content="#f5f5f7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icons/icon-192.png">
+<link rel="apple-touch-icon" href="/icons/icon-192.png">
+<link rel="stylesheet" href="/app.css">
+<script src="/theme.js"></script>
+<script src="/config.js"></script>
+<script src="/hub.js"></script>
+</head>
+<body>
+<div class="shell">
+  <aside class="side" id="side" aria-label="Projects">
+    <div class="side-head">
+      <a href="#/" class="brand"><img src="/icons/icon-192.png" alt="" width="26" height="26">Inventory</a>
+    </div>
+    <label class="search"><span class="sr">Search projects</span>
+      <input type="search" id="q" placeholder="Search a project, host, email…" autocomplete="off"></label>
+    <nav class="views" id="views">
+      <a href="#/" data-v="projects">Projects</a>
+      <a href="#/problems" data-v="problems">Problems <span class="count bad" id="c-problems"></span></a>
+      <a href="#/renewals" data-v="renewals">Renewals <span class="count warn" id="c-renewals"></span></a>
+      <a href="#/accounts" data-v="accounts">Accounts</a>
+      <a href="#/released" data-v="released">Released domains</a>
+    </nav>
+    <nav class="plist" id="plist" aria-label="All projects"></nav>
+    <div class="side-foot">
+      <button class="btn" id="refresh" type="button">Check now</button>
+      <span class="muted small" id="checked" role="status"></span>
+      <button class="btn ghost icon" id="theme" type="button" aria-label="Theme" title="Theme"></button>
+    </div>
+  </aside>
+  <main id="main" tabindex="-1">
+    <div class="skel" aria-hidden="true"><div></div><div></div><div></div><div></div></div>
+  </main>
+</div>
+<script src="/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,13 @@
+# systemd user unit. Copy to ~/.config/systemd/user/, adjust the paths, then: systemctl --user enable --now inventory
+[Unit]
+Description=Project inventory
+After=network-online.target
+
+[Service]
+Environment=INVENTORY_HOME=%h/inventory
+ExecStart=/usr/bin/python3 -I %h/project-inventory/server.py
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target
