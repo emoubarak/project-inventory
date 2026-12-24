@@ -58,6 +58,25 @@ Tools, run from the engine with the same `INVENTORY_HOME`:
 | `python3 tools/import_overlay.py file.json` | writes a batch of entries, refusing values that look like secrets |
 | `python3 tools/apply_patches.py gaps.json` | merges missing facts into existing entries |
 
+## Scope
+
+- Owns one page of facts per project, the checks behind it, the alerts and the renewal dates.
+- Does not discover hosts or accounts, renew or change anything at a provider, or store secret values.
+- Works with a calendar API if `calendar_url` is set, for example [agentdesk](https://github.com/emoubarak/agentdesk). Without it, no reminders are created.
+- Works with `git` and `gh` if present. Without them, local state and GitHub facts are missing.
+- Works with `tailscale` if present, to tell a sleeping host from a broken link. Without it, its links show as errors.
+
+## Data sources
+
+Links checked 2026-12-24.
+
+- Project facts: your JSON files.
+- Domain expiry and registrar: [RDAP](https://about.rdap.org/), server taken from the [IANA bootstrap file](https://data.iana.org/rdap/dns.json), with `rdap.org` as fallback.
+- Link status and TLS expiry: direct HTTPS requests to your URLs.
+- GitHub visibility, issues and CI: official [GraphQL](https://docs.github.com/en/graphql) and REST APIs through [`gh`](https://cli.github.com/manual/).
+- Git state: your local clones.
+- Calendar: the API described in [docs/instance.md](docs/instance.md#calendar-api).
+
 ## Tests
 
 ```sh
