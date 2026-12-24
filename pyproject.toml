@@ -1,0 +1,14 @@
+[project]
+name = "project-inventory"
+version = "0.1.0"
+description = "One page per project: where it runs, its accounts, renewal dates and what needs fixing."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.9"
+dependencies = []
+
+[dependency-groups]
+dev = ["ruff"]
+
+[tool.uv]
+package = false

@@ -8,11 +8,11 @@ Static files from static/. Standard library only. Settings: config.py and docs/i
 """
 import datetime as dt
 import json
-import re
 import os
+import re
 import subprocess
-import threading
 import sys
+import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -491,9 +491,13 @@ class H(BaseHTTPRequestHandler):
         self.send(404, {"error": "not found"})
 
 
-if __name__ == "__main__":
+def main():
     host, port = SETTINGS["host"], SETTINGS["port"]
     threading.Thread(target=scheduler, daemon=True).start()
     print(f"inventory on http://{host}:{port}, instance {HOME}", flush=True)
     ThreadingHTTPServer.request_queue_size = 128   # the default backlog of 5 overflows on a burst of requests, and the browser retries a refused connection 1 s later
     ThreadingHTTPServer((host, port), H).serve_forever()
+
+
+if __name__ == "__main__":
+    main()

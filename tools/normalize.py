@@ -1,7 +1,9 @@
 #!/usr/bin/env python3
 """Keep provider names short and canonical so the Providers view groups them; details move to `what`/`use`.
 Idempotent. Usage: normalize.py (rewrites the instance's repos/*.json)."""
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))

@@ -10,6 +10,10 @@ Your data and settings live in one folder outside this repository, set by `INVEN
 | `repos/<owner>--<name>.json` | the facts of one repository | you, or `tools/` |
 | `inventory-state/` | last collected checks and dismissed alerts (ignore it in git) | the app |
 
+`PROJECT_INVENTORY_HOME` moves the instance folder (`INVENTORY_HOME` still works) and `PROJECT_INVENTORY_CONFIG` names
+another settings file. Settings are read from `config.toml` or `config.json`, the same keys; with both, a `config.toml`
+that sets at least one key wins.
+
 ## Settings
 
 Each key of `config.json` can also be set as `INVENTORY_<KEY>` in the environment, which wins. `HOST` and `PORT` are read

@@ -85,7 +85,8 @@ def main():
     home = Path(tempfile.mkdtemp(prefix="inventory-demo-"))
     write(home)
     env = {k: v for k, v in os.environ.items() if not k.startswith("INVENTORY_")}
-    env.update(INVENTORY_HOME=str(home), INVENTORY_REFRESH_HOURS="0")
+    env.pop("PROJECT_INVENTORY_CONFIG", None)
+    env.update(PROJECT_INVENTORY_HOME=str(home), INVENTORY_HOME=str(home), INVENTORY_REFRESH_HOURS="0")
     server = str(Path(__file__).resolve().parent / "server.py")
     os.execve(sys.executable, [sys.executable, server], env)
 

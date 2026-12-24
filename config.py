@@ -1,7 +1,8 @@
 """Settings of one installation, kept outside the engine (see docs/instance.md).
 
-INVENTORY_HOME (default ~/.config/project-inventory) is the instance folder: config.json, projects/, repos/ and
-inventory-state/. Each setting below can be set in config.json or with INVENTORY_<NAME> in the environment
+PROJECT_INVENTORY_HOME (older name, still read: INVENTORY_HOME; default ~/.config/project-inventory) is the instance
+folder: config.toml or config.json, projects/, repos/ and inventory-state/. PROJECT_INVENTORY_CONFIG names another
+file. Each setting below can be set in the file or with INVENTORY_<NAME> in the environment
 (the environment wins; lists and tables are written as JSON there). HOST and PORT are read too.
 """
 import json
@@ -9,7 +10,8 @@ import os
 from pathlib import Path
 
 ENGINE = Path(__file__).resolve().parent
-HOME = Path(os.environ.get("INVENTORY_HOME") or "~/.config/project-inventory").expanduser()
+HOME = Path(os.environ.get("PROJECT_INVENTORY_HOME") or os.environ.get("INVENTORY_HOME")
+            or os.path.join(os.environ.get("XDG_CONFIG_HOME") or "~/.config", "project-inventory")).expanduser()
 
 DEFAULTS = {
     "host": "127.0.0.1",
@@ -37,15 +39,36 @@ DEFAULTS = {
 }
 
 
+def config_file():
+    """PROJECT_INVENTORY_CONFIG, else config.toml or config.json of the instance."""
+    named = os.environ.get("PROJECT_INVENTORY_CONFIG")
+    if named:
+        return Path(named).expanduser()
+    toml, old = HOME / "config.toml", HOME / "config.json"
+    # config.json is the older format and stays read; a config.toml next to it wins only if it sets something
+    if old.is_file() and not (toml.is_file() and read(toml)):
+        return old
+    return toml
+
+
+def read(f):
+    """A .toml or .json settings file; {} when it does not exist."""
+    if not f.is_file():
+        return {}
+    if f.suffix == ".toml":
+        import tomllib  # Python 3.11
+        return tomllib.loads(f.read_text())
+    return json.loads(f.read_text())
+
+
 def _load():
     out = dict(DEFAULTS)
-    f = HOME / "config.json"
-    if f.is_file():
-        data = json.loads(f.read_text())
-        unknown = sorted(k for k in data if k not in DEFAULTS and not k.startswith("_"))
-        if unknown:
-            raise ValueError(f"{f}: unknown setting(s) {', '.join(unknown)}")
-        out.update({k: v for k, v in data.items() if k in DEFAULTS})
+    f = config_file()
+    data = read(f)
+    unknown = sorted(k for k in data if k not in DEFAULTS and not k.startswith("_"))
+    if unknown:
+        raise ValueError(f"{f}: unknown setting(s) {', '.join(unknown)}")
+    out.update({k: v for k, v in data.items() if k in DEFAULTS})
     env = {"HOST": "host", "PORT": "port"} | {f"INVENTORY_{k.upper()}": k for k in DEFAULTS}
     for name, key in env.items():
         v = os.environ.get(name)

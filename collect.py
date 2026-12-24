@@ -26,7 +26,8 @@ import urllib.request
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))  # python3 -I drops the script folder from the path
-from config import HOME, SETTINGS, path as setting_path  # noqa: E402
+from config import HOME, SETTINGS  # noqa: E402
+from config import path as setting_path
 
 REPOS = setting_path(SETTINGS["repos_dir"])
 INDEX = setting_path(SETTINGS["index_file"]) if SETTINGS["index_file"] else REPOS / "INDEX.md"

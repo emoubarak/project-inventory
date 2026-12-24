@@ -1,8 +1,11 @@
 #!/usr/bin/env python3
 """Split overlay arrays (one JSON array per org, written by research agents) into the instance's repos/<org>--<name>.json.
 Refuses any value that looks like a secret. Usage: import_overlay.py file.json [...]"""
-import json, re, sys
+import json
+import re
+import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from config import HOME  # noqa: E402
 

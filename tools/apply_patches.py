@@ -2,10 +2,13 @@
 """Merge a gaps file ({"patches": [{id, resolves, add, set}]}) into the instance's repos/*.json.
 Domains merge by name (missing fields filled, entry values kept); other items are appended unless already present.
 Resolved strings leave `unknown`. Refuses obvious secrets. Usage: apply_patches.py gaps.json"""
-import json, sys
+import json
+import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from import_overlay import SECRET  # noqa: E402
+
 from config import HOME, SETTINGS  # noqa: E402
 
 ROOT = HOME / "repos"

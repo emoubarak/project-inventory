@@ -1,0 +1,6 @@
+name = "project-inventory"
+summary = "One page per project: where it runs, its accounts, renewal dates and what needs fixing."
+command = "project-inventory"
+skill = "skills/project-inventory"
+approvals = false
+engine = false

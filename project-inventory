@@ -1,0 +1,111 @@
+#!/usr/bin/env python3
+"""project-inventory: one page per project, with where it runs, its accounts, renewal dates and what needs fixing.
+
+Config: ~/.config/project-inventory/config.toml (or config.json), PROJECT_INVENTORY_HOME (older name: INVENTORY_HOME)
+moves the folder, PROJECT_INVENTORY_CONFIG names the file.
+"""
+import argparse
+import json
+import os
+import pathlib
+import shutil
+import sys
+
+ENGINE_DIR = pathlib.Path(__file__).resolve().parent
+sys.path.insert(0, str(ENGINE_DIR))
+
+import verbs  # noqa: E402
+
+TEMPLATE = """# project-inventory configuration. Every key is optional; all keys: docs/instance.md
+# Project entries go in projects/ and repos/ next to this file.
+# host = "127.0.0.1"
+# port = 8490
+"""
+
+# verb -> the script it runs, with the arguments that follow
+SCRIPTS = {"collect": ("collect.py", "one collection, without the server"),
+           "reminders": ("reminders.py", "sync the calendar reminders (--dry-run changes nothing)"),
+           "normalize": ("tools/normalize.py", "shorten provider names"),
+           "import-overlay": ("tools/import_overlay.py", "write a batch of entries from a JSON file"),
+           "apply-patches": ("tools/apply_patches.py", "merge missing facts into existing entries")}
+
+
+def config_path():
+    """Without importing config.py, which refuses an unreadable file."""
+    named = os.environ.get("PROJECT_INVENTORY_CONFIG")
+    if named:
+        return os.path.expanduser(named)
+    home = os.environ.get("PROJECT_INVENTORY_HOME") or os.environ.get("INVENTORY_HOME") or os.path.join(
+        os.environ.get("XDG_CONFIG_HOME") or "~/.config", "project-inventory")
+    home = os.path.expanduser(home)
+    old = os.path.join(home, "config.json")
+    if os.path.isfile(old):
+        try:
+            import config
+            return str(config.config_file())
+        except (OSError, ValueError):
+            return old
+    return os.path.join(home, "config.toml")
+
+
+def settings():
+    import config
+    return config.SETTINGS
+
+
+def checks():
+    import collect
+    out = []
+    try:
+        projects = collect.load_projects()
+        out.append(("ok" if projects else "warning", "entries", f"{len(projects)} projects"))
+    except (OSError, ValueError, KeyError, TypeError) as error:
+        out.append(("failure", "entries", f"{type(error).__name__}: {error}"))
+    for program, loses in (("git", "local state"), ("gh", "GitHub facts")):
+        found = shutil.which(program)
+        out.append(("ok", program, found) if found else ("warning", program, f"not found: {loses} missing"))
+    if not settings()["calendar_url"]:
+        out.append(("ok", "calendar", "off (no calendar_url)"))
+    return out
+
+
+def build_tool():
+    return verbs.Tool("project-inventory", str(ENGINE_DIR / "project-inventory"), config_path, TEMPLATE, settings,
+                      units={"project-inventory": ("serve", ())}, checks=checks, variables=("INVENTORY_HOME",),
+                      minimum=(3, 9))
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(prog="project-inventory", description=__doc__,
+                                 formatter_class=argparse.RawDescriptionHelpFormatter)
+    sub = ap.add_subparsers(dest="command", required=True)
+    p = sub.add_parser("serve", help="run the web page and the periodic checks")
+    p.add_argument("--demo", action="store_true", help="invented data in a temporary folder")
+    for name, (_, text) in SCRIPTS.items():
+        sub.add_parser(name, help=text, add_help=False)
+    verbs.add_common_verbs(sub)
+    a, rest = ap.parse_known_args(argv)
+    if a.command in SCRIPTS:
+        script = str(ENGINE_DIR / SCRIPTS[a.command][0])
+        os.execv(sys.executable, [sys.executable, script, *rest])
+    if rest:
+        ap.error(f"unrecognized arguments: {' '.join(rest)}")
+    if a.command == "serve" and a.demo:
+        os.execv(sys.executable, [sys.executable, str(ENGINE_DIR / "demo.py")])
+    try:
+        if a.command == "serve":
+            import server
+            server.main()
+            return 0
+        return verbs.run_common_verb(build_tool(), a)
+    except (OSError, ValueError) as error:   # config.py reads the settings when imported
+        if a.command == "doctor":
+            row = {"status": "failure", "name": "config", "detail": str(error)}
+            print(json.dumps([row]) if a.json else f"[failure] config: {error}")
+            return 1
+        print(f"project-inventory: cannot read the configuration: {error}", file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    sys.exit(main())
