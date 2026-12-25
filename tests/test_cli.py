@@ -35,6 +35,23 @@ class Cli(unittest.TestCase):
         self.run_tool("install")
         self.assertEqual(json.loads(self.run_tool("config").stdout)["port"], 9999)
 
+    def test_doctor_names_entries_the_page_cannot_read(self):
+        repos = self.home / ".config/project-inventory/repos"
+        repos.mkdir(parents=True)
+        (repos / "me--good.json").write_text(json.dumps({"id": "me/good", "deploy": {"how": "push", "src": "README"},
+                                                         "services": [{"provider": "Mail", "use": "alerts"}]}))
+        rows = {r["name"]: r for r in json.loads(self.run_tool("doctor", "--json").stdout)}
+        self.assertEqual(rows["entry keys"]["status"], "ok")
+        (repos / "me--bad.json").write_text(json.dumps({"id": "me/bad", "deploy": "by hand",
+                                                        "services": [{"name": "Mail", "use": "alerts"}],
+                                                        "secrets": [{"path": "~/x", "what": "KEY"}]}))
+        rows = {r["name"]: r for r in json.loads(self.run_tool("doctor", "--json").stdout)}
+        detail = rows["entry keys"]["detail"]
+        self.assertEqual(rows["entry keys"]["status"], "warning")
+        self.assertNotIn("me--good", detail)
+        for text in ("me--bad.json", "services: no provider", "services: unknown name", "secrets: no holds", "deploy: no how"):
+            self.assertIn(text, detail)
+
     def test_the_older_variable_and_json_keep_working(self):
         old = self.home / "instance"
         old.mkdir()

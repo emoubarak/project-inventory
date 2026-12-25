@@ -1,7 +1,9 @@
 # Instance
 
-Your data and settings live in one folder outside this repository, set by `INVENTORY_HOME`
-(default `~/.config/project-inventory`). A private git repository works well for it.
+Your data and settings live in one folder that this repository never holds, set by `INVENTORY_HOME`
+(default `~/.config/project-inventory`). A private git repository works well for it. The clone's own `instance/` folder is
+ignored by git, so your data can also sit there: link it once with `ln -s "$PWD/instance" ~/.config/project-inventory`.
+`project-inventory doctor` names the entries whose keys the page does not read.
 
 | Path in the folder | Holds | Written by |
 |---|---|---|

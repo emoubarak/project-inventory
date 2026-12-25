@@ -53,12 +53,34 @@ def settings():
     return config.SETTINGS
 
 
+def wrong_keys(folder):
+    """What the page would leave blank in repos/*.json: a service or a secret written with other keys, a deploy that is
+    not an object. One line per file."""
+    out = []
+    for path in sorted(folder.glob("repos/*.json")):
+        entry, found = json.loads(path.read_text(encoding="utf-8")), []
+        for section, wanted, others in (("services", ("provider", "use"), ("name", "what")),
+                                        ("secrets", ("path", "holds"), ("where", "what"))):
+            for row in entry.get(section) or []:
+                found += [f"{section}: no {k}" for k in wanted if k not in row]
+                found += [f"{section}: unknown {k}" for k in others if k in row]
+        if "deploy" in entry:
+            deploy = entry["deploy"]
+            found += [f"deploy: no {k}" for k in ("how", "src") if not isinstance(deploy, dict) or k not in deploy]
+        if found:
+            out.append(f"{path.name} ({', '.join(dict.fromkeys(found))})")
+    return out
+
+
 def checks():
     import collect
+    import config
     out = []
     try:
         projects = collect.load_projects()
         out.append(("ok" if projects else "warning", "entries", f"{len(projects)} projects"))
+        wrong = wrong_keys(config.HOME)
+        out.append(("warning", "entry keys", "; ".join(wrong)) if wrong else ("ok", "entry keys", "as the page reads them"))
     except (OSError, ValueError, KeyError, TypeError) as error:
         out.append(("failure", "entries", f"{type(error).__name__}: {error}"))
     for program, loses in (("git", "local state"), ("gh", "GitHub facts")):
