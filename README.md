@@ -1,12 +1,39 @@
 # project-inventory
 
-One page per project: where it runs, its links, hosts, domains, services, accounts, renewal dates, and what needs
-fixing. For someone who runs many small projects, their own or their clients', and can no longer remember which
-registrar, host or login email each one uses.
+<p align="center"><img src="docs/screenshot.png" alt="A project page of the built-in demo, invented data: alerts, then where it is online, hosted and registered" width="90%"></p>
 
-![A project page of the demo: alerts, then where it is online, hosted and registered](docs/screenshot.png)
+**Know where each project is hosted, which email logs in, and what expires next.** One page per project, for someone who
+runs many small projects, their own or their clients'. The screenshot is the built-in demo, with invented data.
 
-The screenshot is the built-in demo, with invented data.
+- **Everything about a project in one place.** Links, hosts, domains, services, accounts and renewal dates.
+- **Told before it lapses.** Checks on links, TLS certificates, domain expiry and CI, every 6 hours and on demand.
+- **No secret in it.** It stores where secrets live (file paths and variable names), never their values.
+
+The facts are plain JSON files that you write or generate; nothing discovers hosts or accounts for you.
+
+## Install
+
+Linux, Python 3.9 or later (3.11 for a `config.toml`), standard library only. `git` for the local state and the
+[GitHub CLI](https://cli.github.com) (`gh auth login`) for GitHub checks.
+
+```sh
+git clone https://github.com/emoubarak/project-inventory && cd project-inventory
+ln -s "$PWD/project-inventory" ~/.local/bin/project-inventory
+project-inventory serve --demo     # invented data
+```
+
+```
+inventory on http://127.0.0.1:8490, instance /tmp/inventory-demo-XXXXXXXX
+```
+
+"Check now" in the demo checks the invented addresses for real, so their status changes.
+
+Then set up your own:
+
+```sh
+project-inventory install          # config and systemd user unit; --enable starts it
+project-inventory doctor
+```
 
 ## What it does
 
@@ -17,22 +44,7 @@ The screenshot is the built-in demo, with invented data.
 - Views across projects: Problems, Renewals, Accounts, Released domains. Alerts can be dismissed and restored.
 - Optional calendar reminders 30 and 7 days before a deadline, and optional embedding in another page.
 
-It stores where secrets live (file paths and variable names), never their values.
-
-## Install
-
-Linux, Python 3.9 or later (3.11 for a `config.toml`), standard library only. `git` for the local state and the
-[GitHub CLI](https://cli.github.com) (`gh auth login`) for GitHub checks.
-
-```sh
-git clone https://github.com/emoubarak/project-inventory && cd project-inventory
-ln -s "$PWD/project-inventory" ~/.local/bin/project-inventory
-project-inventory serve --demo     # http://127.0.0.1:8490, invented data
-project-inventory install          # config and systemd user unit; --enable starts it
-project-inventory doctor
-```
-
-"Check now" in the demo checks the invented addresses for real, so their status changes.
+Secrets: only file paths and variable names are stored.
 
 ## Use
 
