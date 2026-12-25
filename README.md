@@ -18,6 +18,7 @@ Linux, Python 3.9 or later (3.11 for a `config.toml`), standard library only. `g
 
 ```sh
 git clone https://github.com/emoubarak/project-inventory && cd project-inventory
+mkdir -p ~/.local/bin
 ln -s "$PWD/project-inventory" ~/.local/bin/project-inventory
 project-inventory serve --demo     # invented data
 ```
