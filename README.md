@@ -1,13 +1,27 @@
+<div align="center">
+
 # project-inventory
 
-<p align="center"><img src="docs/screenshot.png" alt="A project page of the built-in demo, invented data: alerts, then where it is online, hosted and registered" width="90%"></p>
+**One self-hosted page per project: hosts, domains, TLS/RDAP expiry checks, accounts, CI state, and secret locations (never secret values).**
 
-**Know where each project is hosted, which email logs in, and what expires next.** One page per project, for someone who
-runs many small projects, their own or their clients'. The screenshot is the built-in demo, with invented data.
+[![License: MIT](https://img.shields.io/badge/license-MIT-3a9bff)](LICENSE)
+![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3a9bff)
+![Zero Dependencies](https://img.shields.io/badge/dependencies-stdlib%20only-30d158)
 
-- **Everything about a project in one place.** Links, hosts, domains, services, accounts and renewal dates.
-- **Told before it lapses.** Checks on links, TLS certificates, domain expiry and CI, every 6 hours and on demand.
-- **No secret in it.** It stores where secrets live (file paths and variable names), never their values.
+<p>
+  <a href="#install">Quick Start</a> ·
+  <a href="#what-it-does">Features</a>
+</p>
+
+<img src="docs/screenshot.png" alt="project-inventory demo page showing alerts, hosting, domains, and renewal dates" width="90%">
+
+</div>
+
+---
+
+- **Everything in one place:** links, hosts, domains, services, login emails, and renewal dates across personal and client projects.
+- **Proactive checks every 6 hours:** verifies HTTP status, TLS certificates, RDAP domain expirations, local git state, and GitHub CI.
+- **Zero secrets stored:** records where secrets live (file paths and env var names), never their values.
 
 The facts are plain JSON files that you write or generate; nothing discovers hosts or accounts for you.
 
