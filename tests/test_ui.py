@@ -1,19 +1,38 @@
-import re, unittest
+import re
+import unittest
 from pathlib import Path
-R = Path(__file__).resolve().parent.parent / 'static'
-HTML=(R/'index.html').read_text(); CSS=(R/'app.css').read_text(); JS=(R/'app.js').read_text()
-def toks(t): return {m.group(1):m.group(2).strip() for m in re.finditer(r"--([\w-]+)\s*:\s*([^;]+);",t)}
-L=toks(CSS.split(':root[data-theme="dark"]')[0]); D=toks(CSS.split(':root[data-theme="dark"]')[1].split('@media')[0])
+
+R = Path(__file__).resolve().parent.parent / "static"
+HTML = (R / "index.html").read_text()
+CSS = (R / "app.css").read_text()
+JS = (R / "app.js").read_text()
+
+
+def toks(t):
+    return {m.group(1): m.group(2).strip() for m in re.finditer(r"--([\w-]+)\s*:\s*([^;]+);", t)}
+
+
+L = toks(CSS.split(':root[data-theme="dark"]')[0])
+D = toks(CSS.split(':root[data-theme="dark"]')[1].split("@media")[0])
+
+
 def lum(h):
-    h=h.lstrip('#'); r,g,b=[int(h[i:i+2],16)/255 for i in (0,2,4)]
-    f=lambda c: c/12.92 if c<=.04045 else ((c+.055)/1.055)**2.4
-    return .2126*f(r)+.7152*f(g)+.0722*f(b)
-def cr(a,b):
-    la,lb=lum(a),lum(b); return (max(la,lb)+.05)/(min(la,lb)+.05)
-def blend(rgba,base):
-    n=[float(x) for x in re.findall(r'[\d.]+',rgba)[:4]]; r,g,b,a=n
-    f=[int(base.lstrip('#')[i:i+2],16) for i in (0,2,4)]
-    return '#'+''.join(f'{round(f[i]*(1-a)+(r,g,b)[i]*a):02x}' for i in range(3))
+    h = h.lstrip("#")
+    r, g, b = [int(h[i:i + 2], 16) / 255 for i in (0, 2, 4)]
+    f = lambda c: c / 12.92 if c <= .04045 else ((c + .055) / 1.055) ** 2.4
+    return .2126 * f(r) + .7152 * f(g) + .0722 * f(b)
+
+
+def cr(a, b):
+    la, lb = lum(a), lum(b)
+    return (max(la, lb) + .05) / (min(la, lb) + .05)
+
+
+def blend(rgba, base):
+    n = [float(x) for x in re.findall(r"[\d.]+", rgba)[:4]]
+    r, g, b, a = n
+    f = [int(base.lstrip("#")[i:i + 2], 16) for i in (0, 2, 4)]
+    return "#" + "".join(f"{round(f[i] * (1 - a) + (r, g, b)[i] * a):02x}" for i in range(3))
 class UI(unittest.TestCase):
     def test_contrast(self):
         for name,t in (('light',L),('dark',D)):
