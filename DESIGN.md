@@ -30,12 +30,12 @@ icons: "inline Lucide-style SVG · 1.6px stroke · 14/16px · currentColor"
 A calm directory: neutral surfaces, one filet between rows, state dots and quiet status pills; only broken or expiring things and the project icon carry color.
 
 ## Chrome vs Moments
-- **Chrome (95 %)**: light canvas `#f5f5f6` / surface `#ffffff`, dark `#141414` / `#1a1a1a`, borders 6.5–13 %, zero shadows on cards, primary buttons solid neutral.
+- **Chrome (95 %)**: light canvas `#f5f5f6` / surface `#ffffff`, dark `#141414` / `#1a1a1a`, borders 6.5–13 %, zero shadows on cards, primary buttons and checked switches in blue `accent`.
 - **Signature**: severity dots and status pills (ok/warn/danger), project app icon, tabular figures.
 
 ## Token Intent
-- `action-primary`: one solid neutral action per view (Retry, Back to projects, empty reset).
-- `accent`: links, focus ring, search chip hover; never a fill on cards or nav rows.
+- `action-primary`: one primary action per view (Retry, Back to projects, empty reset) in blue `accent`, with its ink and hover.
+- `accent`: primary buttons, checked switches, filter chips, links and focus ring; card and nav row surfaces stay neutral.
 - `ok` / `warn` / `bad` / `run`: real state only (live, running, broken, expiring); quiet tinted pill with dot.
 - `mono`: paths, commands, project file only.
 
