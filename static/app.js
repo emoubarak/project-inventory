@@ -71,7 +71,9 @@ function daysPill(d, r) {
 }
 const providers = p => [...new Set((p.hosting || []).map(h => h.provider))];
 const section = (title, n, body, cls = "") => `<section class="card ${cls}"><h2>${esc(title)}${n ? ` <span class="n">${n}</span>` : ""}</h2>${body}</section>`;
-const searchNote = () => state.q.trim() ? `<div class="active" role="status"><button class="chipbtn" data-clear="q" aria-label="Clear search">Search: “${esc(state.q)}” ✕</button></div>` : "";
+const X_ICON = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>`;
+const SEARCH_HINT = `Search: `;
+const searchNote = () => state.q.trim() ? `<div class="active" role="status"><button class="chipbtn" data-clear="q" aria-label="Clear search">Search: “${esc(state.q)}”${X_ICON}</button></div>` : "";
 
 /* ---------- sidebar ---------- */
 function renderSide() {
@@ -109,8 +111,8 @@ function viewProjects() {
   const n = biz.length + tools.length;
   const nArch = DATA.projects.filter(p => p.status === "archived").length;
   return `<div class="head"><h1>Projects</h1><div class="toggles">
-    ${nArch ? `<label class="toggle"><input type="checkbox" id="f-archived" ${state.hideArchived ? "checked" : ""}> Hide archived <span class="n">${nArch}</span></label>` : ""}
-    <label class="toggle"><input type="checkbox" id="f-problems" ${state.problems ? "checked" : ""}> With problems only</label></div></div>
+    ${nArch ? `<label class="toggle"><input type="checkbox" id="f-archived" ${state.hideArchived ? "checked" : ""}><span>Hide archived <span class="n">${nArch}</span></span><i class="sw-track" aria-hidden="true"></i></label>` : ""}
+    <label class="toggle"><input type="checkbox" id="f-problems" ${state.problems ? "checked" : ""}><span>With problems only</span><i class="sw-track" aria-hidden="true"></i></label></div></div>
   ${searchNote()}
   ${biz.length ? `<div class="grid">${biz.map(card).join("")}</div>` : ""}
   ${tools.length ? `<h2 class="sect">Tools and open source</h2><div class="grid">${tools.map(card).join("")}</div>` : ""}
@@ -128,15 +130,15 @@ function findRow(f, p, restore = false) {
 }
 
 function renewRows(list, withProject) {
-  return `<div class="rows">${list.map(r => `<div class="row"><div class="k">${esc(r.what)}${withProject ? (r.ps || []).map(p => ` <a class="small" href="#/p/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join(" ·") : ""}</div>
+  return `<div class="rows">${list.map(r => `<div class="row"><div class="k">${esc(r.what)}${withProject ? (r.ps || []).map(p => ` <a class="small" href="#/p/${encodeURIComponent(p.id)}">${esc(p.name)}</a>`).join(", ") : ""}</div>
     <div class="side-r">${daysPill(r.days, r)}</div>
-    <div class="v">${r.date ? fmtDate(r.date) : "Not recorded"}${r.provider ? ` · ${esc(r.provider)}` : ""}${r.cost ? ` · ${esc(r.cost)}` : ""}${r.auto === true ? " · auto-renew" : ""}</div>
+    <div class="v">${r.date ? fmtDate(r.date) : "Not recorded"}${r.provider ? `, ${esc(r.provider)}` : ""}${r.cost ? `, ${esc(r.cost)}` : ""}${r.auto === true ? ", auto-renew" : ""}</div>
     ${r.source ? `<div class="src">source: ${esc(r.source)}</div>` : ""}</div>`).join("")}</div>`;
 }
 
 function viewProject(id) {
   const p = DATA.projects.find(x => x.id === id);
-  if (!p) return `<a class="back" href="#/">‹ Projects</a><div class="empty">This project does not exist.<br><a class="btn" href="#/">Back to projects</a></div>`;
+  if (!p) return `<a class="back" href="#/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Projects</a><div class="empty">This project does not exist.<br><a class="btn" href="#/">Back to projects</a></div>`;
   const ck = p.checks || {};
   const links = p.links || [];
   // One line per site: the home page of each host, not every page of it.
@@ -145,7 +147,7 @@ function viewProject(id) {
   const problems = p.findings.filter(live);
   const out = [];
 
-  out.push(`<a class="back" href="#/">‹ Projects</a>
+  out.push(`<a class="back" href="#/"><svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg> Projects</a>
   <div class="ptitle"><h1>${esc(p.name)}</h1>${statusPill(p.status)}</div>
   ${p.summary ? `<p class="lead">${esc(p.summary)}</p>` : ""}`);
 
@@ -158,12 +160,12 @@ function viewProject(id) {
   const short = a => { const x = String(a || "").split(/[(;,]/)[0].trim(); return /^(unknown|none|not recorded)$/i.test(x) ? "" : x; };
   const byProv = new Map();
   (p.hosting || []).forEach(h => { if (!byProv.has(h.provider)) byProv.set(h.provider, new Set()); if (short(h.account)) byProv.get(h.provider).add(short(h.account)); });
-  const hostRows = [...byProv].map(([prov, accts]) => `<div>${esc(prov)}${accts.size ? ` <span class="muted">· ${[...accts].map(esc).join(", ")}</span>` : ""}</div>`);
+  const hostRows = [...byProv].map(([prov, accts]) => `<div>${esc(prov)}${accts.size ? `<span class="muted">, ${[...accts].map(esc).join(", ")}</span>` : ""}</div>`);
   if (hostRows.length) ess.push(`<dt>Hosted on</dt><dd class="stack">${hostRows.join("")}</dd>`);
   const doms = (p.renewals || []).filter(r => r.type === "domain");
   if (doms.length) ess.push(`<dt>Domains</dt><dd class="stack">${doms.map(r => {
     const d = (p.domains || []).find(x => (x.name || "").split()[0].toLowerCase().endsWith(r.what.slice(7)));
-    return `<div><b>${esc(r.what.slice(7))}</b> ${daysPill(r.days, r)}<div class="muted small">${r.date ? `renews ${fmtDate(r.date)}` : "expiry not published by the registry"}${r.provider ? ` · ${esc(r.provider)}` : ""}${short(d?.account) ? ` · account ${esc(short(d.account))}` : ""}</div></div>`;
+    return `<div><b>${esc(r.what.slice(7))}</b> ${daysPill(r.days, r)}<div class="muted small">${r.date ? `renews ${fmtDate(r.date)}` : "expiry not published by the registry"}${r.provider ? `, ${esc(r.provider)}` : ""}${short(d?.account) ? `, account ${esc(short(d.account))}` : ""}</div></div>`;
   }).join("")}</dd>`);
   if ((p.emails || []).length) ess.push(`<dt>Emails</dt><dd class="stack">${p.emails.slice(0, 6).map(e => `<div>${esc(e.address)} ${copyBtn(e.address)}<div class="muted small">${esc((e.use || "").split(/[;(]/)[0].slice(0, 90))}</div></div>`).join("")}${p.emails.length > 6 ? `<div class="muted small">+${p.emails.length - 6} more in All details</div>` : ""}</dd>`);
   const nextBill = (p.renewals || []).filter(r => r.type !== "domain" && r.type !== "tls" && r.days !== null).slice(0, 3);
@@ -177,7 +179,7 @@ function viewProject(id) {
     return `<div class="row"><div class="k">${esc(r.name)} ${statusPill(r.status)}</div>
       <div class="side-r">${r.bad ? `<span class="pill bad">${r.bad} broken</span>` : ""}${r.warn ? `<span class="pill warn">${r.warn} to check</span>` : ""}${ci}</div>
       <div class="v clamp" title="${esc(r.summary || "")}">${esc(r.summary || "")}</div>
-      <div class="v small">${r.main ? `<a href="${safeUrl(r.main)}" target="_blank" rel="noopener">${esc(host(r.main))}</a> · ` : ""}${g?.url ? `<a href="${safeUrl(g.url)}" target="_blank" rel="noopener">GitHub</a> · ` : ""}<code>${esc(CONF.reposDir || "~/repos")}/${esc(r.id)}</code>${gi?.last_commit ? ` · last commit ${ago(gi.last_commit)}` : ""}${gi?.dirty ? ` · ${gi.dirty} uncommitted` : ""}</div></div>`;
+      <div class="v small">${r.main ? `<a href="${safeUrl(r.main)}" target="_blank" rel="noopener">${esc(host(r.main))}</a>, ` : ""}${g?.url ? `<a href="${safeUrl(g.url)}" target="_blank" rel="noopener">GitHub</a>, ` : ""}<code>${esc(CONF.reposDir || "~/repos")}/${esc(r.id)}</code>${gi?.last_commit ? `, last commit ${ago(gi.last_commit)}` : ""}${gi?.dirty ? `, ${gi.dirty} uncommitted` : ""}</div></div>`;
   }).join("")}</div>`));
 
   // Everything else stays one click away (also found by Ctrl+F and print).
@@ -185,11 +187,11 @@ function viewProject(id) {
   if (links.length) more.push(`<h3>All links <span class="n">${links.length}</span></h3><div class="rows">${links.map(l => `<div class="row"><div class="k">${esc(l.label || LINK_KIND[l.kind])}${repoTag(p, l)}</div>
     <div class="side-r">${linkStatus(ck.links?.[l.url], ["paused", "archived", "stopped"].includes(p.status))}</div><div class="v"><a href="${safeUrl(l.url)}" target="_blank" rel="noopener">${esc(l.url.replace(/^https?:\/\//, ""))}</a></div>${src(l.src)}</div>`).join("")}</div>`);
   if ((p.hosting || []).length || (p.deploys || []).length) more.push(`<h3>Hosting and deploy</h3><div class="rows">${(p.hosting || []).map(h => `<div class="row"><div class="k">${esc(h.provider)}${repoTag(p, h)}</div>
-    ${h.what ? `<div class="v">${esc(h.what)}</div>` : ""}<div class="v">${h.account ? `Account: ${esc(h.account)}` : "Account not recorded"}${h.plan ? ` · ${esc(h.plan)}` : ""}${h.cost ? ` · ${esc(h.cost)}` : ""}</div>${src(h.src)}</div>`).join("")}
+    ${h.what ? `<div class="v">${esc(h.what)}</div>` : ""}<div class="v">${h.account ? `Account: ${esc(h.account)}` : "Account not recorded"}${h.plan ? `, ${esc(h.plan)}` : ""}${h.cost ? `, ${esc(h.cost)}` : ""}</div>${src(h.src)}</div>`).join("")}
     ${(p.deploys || []).map(d => `<div class="row"><div class="k">Deploy${p.repos.length > 1 ? ` <span class="chip">${esc(d.repo)}</span>` : ""}</div><div class="v">${esc(d.how)}</div>${src(d.src)}</div>`).join("")}</div>`);
   if ((p.domains || []).length) more.push(`<h3>Domains in detail</h3><div class="rows">${p.domains.map(d => `<div class="row"><div class="k">${esc(d.name)}${repoTag(p, d)}</div>
-    <div class="v">Registrar: ${esc(d.registrar || ck.domains?.[d.name]?.registrar || "unknown")}${d.dns ? ` · DNS: ${esc(d.dns)}` : ""}${d.account ? ` · Account: ${esc(d.account)}` : ""}</div>${d.dns_note ? `<div class="v small">${esc(d.dns_note)}</div>` : ""}${src(d.src)}</div>`).join("")}</div>`);
-  if ((p.services || []).length) more.push(`<h3>Services <span class="n">${p.services.length}</span></h3><div class="rows">${p.services.map(s => `<div class="row"><div class="k">${esc(s.provider)}${repoTag(p, s)}</div><div class="v">${esc(s.use || "")}${s.account ? ` · Account: ${esc(s.account)}` : ""}</div>${src(s.src)}</div>`).join("")}</div>`);
+    <div class="v">Registrar: ${esc(d.registrar || ck.domains?.[d.name]?.registrar || "unknown")}${d.dns ? `, DNS: ${esc(d.dns)}` : ""}${d.account ? `, Account: ${esc(d.account)}` : ""}</div>${d.dns_note ? `<div class="v small">${esc(d.dns_note)}</div>` : ""}${src(d.src)}</div>`).join("")}</div>`);
+  if ((p.services || []).length) more.push(`<h3>Services <span class="n">${p.services.length}</span></h3><div class="rows">${p.services.map(s => `<div class="row"><div class="k">${esc(s.provider)}${repoTag(p, s)}</div><div class="v">${esc(s.use || "")}${s.account ? `, Account: ${esc(s.account)}` : ""}</div>${src(s.src)}</div>`).join("")}</div>`);
   if ((p.emails || []).length) more.push(`<h3>All emails</h3><div class="rows">${p.emails.map(e => `<div class="row"><div class="k">${esc(e.address)}${repoTag(p, e)}</div><div class="side-r">${copyBtn(e.address)}</div><div class="v">${esc(e.use || "")}</div>${src(e.src)}</div>`).join("")}</div>`);
   if ((p.renewals || []).length) more.push(`<h3>All dates</h3>${renewRows(p.renewals)}`);
   if ((p.secrets || []).length) more.push(`<h3>Where the secrets live</h3><div class="rows">${p.secrets.map(s => `<div class="row"><div class="k mono">${esc(s.path)}</div><div class="side-r">${copyBtn(s.path)}</div><div class="v">${esc(s.holds || "")}</div>${src(s.src)}</div>`).join("")}</div>`);
@@ -200,8 +202,8 @@ function viewProject(id) {
   if (gone.length) out.push(`<details class="card alldetails"><summary><h2>Dismissed alerts <span class="n">${gone.length}</span></h2><span class="muted small">hidden by hand, restore any time</span></summary>
     ${gone.map(f => findRow(f, null, true)).join("")}</details>`);
   if (more.length) out.push(`<details class="card alldetails"><summary><h2>All details</h2><span class="muted small">links, consoles, services, secrets, notes</span></summary>
-    <label class="toggle" style="margin:6px 0 4px"><input type="checkbox" id="f-src" ${state.src ? "checked" : ""}> Show sources</label>${more.join("")}</details>`);
-  out.push(`<p class="muted small" style="margin-top:18px">Project file: <code>projects/${esc(p._file)}</code> · checks ${ago(DATA.collected_at)}</p>`);
+    <label class="toggle inline"><input type="checkbox" id="f-src" ${state.src ? "checked" : ""}><span>Show sources</span><i class="sw-track" aria-hidden="true"></i></label>${more.join("")}</details>`);
+  out.push(`<p class="muted small footnote">Project file: <code>projects/${esc(p._file)}</code>, checks ${ago(DATA.collected_at)}</p>`);
   return out.join("");
 }
 
@@ -209,7 +211,7 @@ function viewProject(id) {
 function problemRow(f, p, restore = false) {
   const act = f.key ? `<button class="btn ${restore ? "" : "ghost "}sm act" data-dismiss="${restore ? "off" : "on"}" data-key="${esc(f.key)}" data-text="${esc(f.text)}"
     aria-label="${restore ? "Restore" : "Dismiss"}: ${esc(f.text)}" title="${restore ? "Show this alert again" : "Hide this alert; it stays listed under Dismissed"}">${restore ? "Restore" : "Dismiss"}</button>` : "";
-  const where = !f.where ? "" : /^https?:/.test(f.where) ? `<a href="${safeUrl(f.where)}" target="_blank" rel="noopener">Open ›</a>` : esc(f.where);
+  const where = !f.where ? "" : /^https?:/.test(f.where) ? `<a href="${safeUrl(f.where)}" target="_blank" rel="noopener">Open</a>` : esc(f.where);
   return `<div class="find"><span class="sev ${f.sev}" title="${SEV[f.sev]}"></span>
     <div class="t"><a class="pname" href="#/p/${encodeURIComponent(p.id)}">${esc(p.name)}</a> ${esc(f.text)}</div>${act}
     ${f.fix || where ? `<div class="fx">${esc(f.fix || "")} ${where}</div>` : ""}</div>`;
@@ -235,7 +237,7 @@ function agendaNote() {
   const fold = (label, body) => `<details class="agenda small muted"><summary>${label}</summary><p>${body}</p></details>`;
   if (a && a.disabled) return "";
   if (!a) return fold("Calendar reminders: not synced yet", `${rule} Not synced yet: it happens at the next collection.`);
-  if (a.error) return `<p class="small" style="color:var(--bad)">${rule} Last sync failed: ${esc(a.error)}</p>`;
+  if (a.error) return `<p class="errline small">${rule} Last sync failed: ${esc(a.error)}</p>`;
   const kept = (a.kept || 0) + (a.created || []).length;
   const parts = [`${kept} in place`, (a.created || []).length ? `${a.created.length} just added` : "", (a.removed || []).length ? `${a.removed.length} removed (deadline moved)` : "",
     (a.covered || []).length ? `${a.covered.length} already covered by an event of yours` : "", a.later ? `${a.later} more to come` : ""].filter(Boolean);
@@ -298,8 +300,8 @@ function viewAccounts() {
   return `<div class="head"><h1 title="Which host, service and email address each project depends on, with the account used.">Accounts</h1></div>
   ${searchNote()}
   <section class="card"><h2>Hosts and services <span class="n">${known.length}</span></h2>${table(known)}</section>
-  ${unknown.length ? `<details class="card alldetails" style="margin-top:16px"${ws.length ? " open" : ""}><summary><h2>No account recorded <span class="n">${unknown.length}</span></h2></summary>${table(unknown)}</details>` : ""}
-  <details class="card alldetails" style="margin-top:16px"${ws.length ? " open" : ""}><summary><h2>Email addresses <span class="n">${emails.length}</span></h2></summary><div class="tablewrap"><table><thead><tr><th>Address</th><th>Projects</th></tr></thead><tbody>
+  ${unknown.length ? `<details class="card alldetails mt16"${ws.length ? " open" : ""}><summary><h2>No account recorded <span class="n">${unknown.length}</span></h2></summary>${table(unknown)}</details>` : ""}
+  <details class="card alldetails mt16"${ws.length ? " open" : ""}><summary><h2>Email addresses <span class="n">${emails.length}</span></h2></summary><div class="tablewrap"><table><thead><tr><th>Address</th><th>Projects</th></tr></thead><tbody>
     ${emails.map(e => `<tr><td><b>${esc(e.address)}</b> ${copyBtn(e.address)}</td><td>${[...e.ps.values()].map(plink).join(", ")}</td></tr>`).join("")}</tbody></table></div></details>`;
 }
 
@@ -332,7 +334,7 @@ function render() {
   m.innerHTML = v === "project" ? viewProject(curId()) : v === "problems" ? viewProblems() : v === "renewals" ? viewRenewals() : v === "accounts" ? viewAccounts() : v === "released" ? viewReleased() : viewProjects();
   renderSide();
   const title = v === "project" ? (DATA.projects.find(p => p.id === curId())?.name || "Project") : {problems: "Problems", renewals: "Renewals", accounts: "Accounts", released: "Released domains"}[v] || "Projects";
-  document.title = `${title} · Inventory`;
+  document.title = `${title} - Inventory`;
 }
 
 function toast(t) {
@@ -361,12 +363,12 @@ async function load() {
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     DATA = await r.json();
   } catch (e) {
-    $("#main").innerHTML = `<div class="empty" style="margin-top:60px"><b>Could not load the inventory</b><br>${esc(e.message)}. Check that the server runs on ${esc(CONF.machine || "this machine")}.<br><button class="btn pri" id="retry">Retry</button></div>`;
+    $("#main").innerHTML = `<div class="empty loadfail"><b>Could not load the inventory</b><br>${esc(e.message)}. Check that the server runs on ${esc(CONF.machine || "this machine")}.<br><button class="btn pri" id="retry">Retry</button></div>`;
     return;
   }
   try { render(); } catch (e) {
     console.error(e);
-    $("#main").innerHTML = `<div class="empty" style="margin-top:60px"><b>This page failed to display</b><br>${esc(e.message)}<br><a class="btn pri" href="#/">Back to projects</a></div>`;
+    $("#main").innerHTML = `<div class="empty loadfail"><b>This page failed to display</b><br>${esc(e.message)}<br><a class="btn pri" href="#/">Back to projects</a></div>`;
   }
 }
 
@@ -388,10 +390,15 @@ async function refresh() {
 }
 
 const THEMES = ["auto", "light", "dark"];
+const THEME_ICON = {
+  auto: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 4v16"/><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" stroke="none"/></svg>`,
+  light: `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M5.6 5.6 7 7M17 17l1.4 1.4M3 12h2M19 12h2M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>`,
+  dark: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12.8A8.5 8.5 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></svg>`,
+};
 function paintTheme() {
   const t = document.documentElement.dataset.theme || "auto";
-  $("#theme").textContent = {auto: "◐", light: "☀", dark: "☾"}[t];
-  $("#theme").title = $("#theme").ariaLabel = `Theme: ${t}`;
+  $("#theme").innerHTML = THEME_ICON[t];
+  $("#theme").title = `Theme: ${t}`; $("#theme").setAttribute("aria-label", `Theme: ${t}`);
 }
 
 document.addEventListener("click", e => {
