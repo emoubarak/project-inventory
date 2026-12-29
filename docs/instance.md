@@ -88,7 +88,7 @@ Reminders need a server that answers:
 - `POST /api/events` with `{"calId", "title", "note", "where", "repo", "allDay", "start", "end"}`
 - `DELETE /api/events` with `{"href", "etag"}`
 
-Requests carry `X-Dashboard: 1`. [agentdesk](https://github.com/emoubarak/agentdesk) provides this API.
+Requests carry `X-Dashboard: 1`. [agentdesk](https://github.com/mahdidaemon/agentdesk) provides this API.
 
 ## Embedding
 

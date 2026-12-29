@@ -31,7 +31,7 @@ Linux, Python 3.9 or later (3.11 for a `config.toml`), standard library only. `g
 [GitHub CLI](https://cli.github.com) (`gh auth login`) for GitHub checks.
 
 ```sh
-git clone https://github.com/emoubarak/project-inventory && cd project-inventory
+git clone https://github.com/mahdidaemon/project-inventory && cd project-inventory
 mkdir -p ~/.local/bin
 ln -s "$PWD/project-inventory" ~/.local/bin/project-inventory
 project-inventory serve --demo     # invented data
@@ -100,7 +100,7 @@ The first collection starts with the server.
 
 Each one is optional.
 
-- Works with a calendar API if `calendar_url` is set, for example [agentdesk](https://github.com/emoubarak/agentdesk). Without it, no reminders are created.
+- Works with a calendar API if `calendar_url` is set, for example [agentdesk](https://github.com/mahdidaemon/agentdesk). Without it, no reminders are created.
 - Works with `git` and `gh` if present. Without them, local state and GitHub facts are missing.
 - Works with `tailscale` if present, to tell a sleeping host from a broken link. Without it, its links show as errors.
 
