@@ -1,50 +1,65 @@
 ---
 name: project-inventory
 mode: operate
+design_system: "Harness Design System v2.1 — Monochrome Precision"
 colors:
-  bg-canvas: { light: "#f5f5f6", dark: "#141414" }
-  bg-sidebar: { light: "#efeff1", dark: "#141414" }
-  bg-surface: { light: "#ffffff", dark: "#1a1a1a" }
-  border-hairline: { light: "rgba(20,20,20,0.075)", dark: "rgba(255,255,255,0.065)" }
-  text-primary: { light: "#1c1c1e", dark: "#f2f2f2" }
-  text-muted: { light: "#5f5f64", dark: "#a3a3a7" }
-  action-primary: { light: "#1a1a1a", dark: "#f0f0f0" }
-  action-primary-ink: { light: "#ffffff", dark: "#141414" }
-  accent: { light: "#0071e3", dark: "#2f8fff" }
-  ok: { light: "#186f3b", dark: "#4cc38a" }
-  warn: { light: "#9a4d00", dark: "#e8a13d" }
-  danger: { light: "#bd261f", dark: "#ff6b63" }
+  bg-rail: { light: "#f5f5f5", dark: "#050505" }
+  bg-canvas: { light: "#fcfcfc", dark: "#09090b" }
+  bg-surface: { light: "#f1f1f2", dark: "#121215" }
+  bg-control: { light: "rgba(9,9,11,0.06)", dark: "#1b1b1f" }
+  border-hairline: { light: "rgba(9,9,11,0.08)", dark: "rgba(255,255,255,0.08)" }
+  border-strong: { light: "rgba(9,9,11,0.15)", dark: "rgba(255,255,255,0.15)" }
+  text-primary: { light: "#09090b", dark: "#fafafa" }
+  text-muted: { light: "#52525b", dark: "#a1a1aa" }
+  text-dim: { light: "#63636e", dark: "#82828c" }
+  action-primary: { light: "#09090b", dark: "#fafafa" }
+  action-primary-ink: { light: "#fafafa", dark: "#09090b" }
+  focus: { light: "rgba(9,9,11,0.35)", dark: "rgba(250,250,250,0.35)" }
+  ok: { light: "#166534", dark: "#22c55e" }
+  warn: { light: "#92400e", dark: "#f59e0b" }
+  danger: { light: "#b91c1c", dark: "#f87171" }
 typography:
-  body: "InterVar, -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif"
-  mono: "ui-monospace, SFMono-Regular, Menlo, monospace"
+  body: '"Geist", -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif'
+  mono: '"Geist Mono", ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace'
   weights: [400, 500, 600]
   scale: "title 28/600, section 18/600, body 14/400, meta 12/400-500"
 spacing: [4, 8, 10, 12, 14, 16, 20, 24, 32]
-radii: { control: "8px", card: "14px", modal: "16px" }
-icons: "inline Lucide-style SVG · 1.6px stroke · 14/16px · currentColor"
+radii: { control: "8px", surface: "12px", modal: "14px" }
+icons: "inline Lucide-style SVG, 1.6px stroke, 14/16px, currentColor"
 ---
 
 # Design System: project-inventory
 
 ## North Star
-A calm directory: neutral surfaces, one filet between rows, state dots and quiet status pills; only broken or expiring things and the project icon carry color.
+A calm monochrome directory (Harness Design System v2.1 — Monochrome Precision): deep rail and open
+canvas, hairline-separated list sections, visual project cards on `--bg-surface`, zero decorative blue;
+only broken or expiring states and the project icon carry color.
 
 ## Chrome vs Moments
-- **Chrome (95 %)**: light canvas `#f5f5f6` / surface `#ffffff`, dark `#141414` / `#1a1a1a`, borders 6.5–13 %, zero shadows on cards, primary buttons and checked switches in blue `accent`.
-- **Signature**: severity dots and status pills (ok/warn/danger), project app icon, tabular figures.
+- **Chrome (95 %)**: light rail `#f5f5f5`, canvas `#fcfcfc`, surface `#f1f1f2`; dark rail `#050505`,
+  canvas `#09090b`, surface `#121215`, control `#1b1b1f`; hairline borders at 8% / 15% opacity; monochrome
+  primary actions (`#fafafa` / `#09090b` inverted per theme).
+- **Open Canvas**: flat list sections, tables, and folded accordions sit directly on the canvas separated
+  by hairlines (no heavy bordered outer boxes). `--bg-surface` is reserved for project cards (`.pcard`),
+  KPI stat tiles (`.stat`), empty states, and toasts.
+- **Signature**: semantic severity dots and status pills (ok/warn/danger), project app icon, `Geist Mono`
+  tabular figures.
 
 ## Token Intent
-- `action-primary`: one primary action per view (Retry, Back to projects, empty reset) in blue `accent`, with its ink and hover.
-- `accent`: primary buttons, checked switches, filter chips, links and focus ring; card and nav row surfaces stay neutral.
-- `ok` / `warn` / `bad` / `run`: real state only (live, running, broken, expiring); quiet tinted pill with dot.
-- `mono`: paths, commands, project file only.
+- `action-primary` / `acc`: monochrome primary buttons, checked switches, active filter chips, links, and
+  focus ring; zero decorative blue.
+- `ok` / `warn` / `bad`: real state only (live, expiring, broken); quiet tinted pill with dot.
+- `Geist Mono` (`tabular-nums`): counts, KPI stats, dates, paths, commands, project file names.
 
 ## Controls & Components
-- Buttons 36 px desktop (44 touch), radius 8. Search 36 px (44 touch), border + accent focus ring. Segment tabs neutral raised selected state.
-- Toggles: visible switch track with a full-size transparent checkbox covering the row (label click, 44 px touch, aria/label native).
-- Rows and cards: flat surface with hairline border, no nested cards, no colored left stripe. Folded details use a CSS chevron, not a glyph.
+- Buttons 36 px desktop (44 touch), radius 8. Search 36 px (44 touch), border + monochrome focus ring.
+  Segment tabs neutral raised selected state.
+- Toggles: visible switch track with a full-size transparent checkbox covering the row (label click, 44 px
+  touch, aria/label native).
+- Folded details use a CSS chevron, not a glyph.
 - Copy: English sentence case, commas, no middle-dot chains or em-dashes.
 
 ## Non-negotiables
-- Zero raw color or font outside token blocks; zero Unicode glyph/emoji as icon; zero shadow on cards.
-- Nothing below 12 px; muted ≥ 4.5:1 both themes; touch targets 44 px; reduced motion respected.
+- Zero raw color or font outside token blocks; zero decorative blue; zero Unicode glyph/emoji as icon;
+  zero shadow on cards.
+- Nothing below 12 px; muted >= 4.5:1 both themes; touch targets 44 px; reduced motion respected.
