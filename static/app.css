@@ -70,7 +70,7 @@ svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.6;stroke
 .plist a{font-size:13.5px;padding:5px 10px}
 .plist a .dot{width:7px;height:7px;border-radius:50%;margin-left:auto;flex:none}
 .dot.bad{background:var(--bad)}.dot.warn{background:var(--warn)}
-.side-foot{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
+.side-foot{display:flex;align-items:center;gap:8px;padding-top:10px}
 .side-foot .muted{flex:1;min-width:0}
 main{padding:34px 40px 80px;min-width:0;max-width:1280px;outline:0}
 
@@ -281,8 +281,9 @@ details.acct-more>div{padding:2px 0}
 .pname{font-weight:600;margin-right:6px}
 .find .t{font-weight:500}
 .find .fx a{font-weight:600}
-.empty.calm{padding:16px 18px;background:var(--okb);color:var(--ok);font-weight:500;text-align:left;box-shadow:none;border-color:color-mix(in srgb,var(--ok) 22%,var(--line))}
-main>.empty+.card,main>.empty+details,main>details+details{margin-top:16px}
+.empty.calm{display:inline-flex;align-items:center;gap:8px;padding:4px 0;background:transparent;border:0;border-radius:0;color:var(--ok);font-weight:500;text-align:left;box-shadow:none}
+.empty.calm::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+main>.empty+.card,main>.empty+details,main>.empty+.empty,main>details+details{margin-top:16px}
 details.alldetails+details.agenda{margin-top:16px}
 /* Inside the hub: it already shows which app this is, and owns the theme. */
 .in-hub .brand,.in-hub #theme{display:none}

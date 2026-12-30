@@ -225,7 +225,7 @@ function viewProblems() {
   const group = s => { const rows = all.filter(([f]) => f.sev === s); return rows.length ? section(SEV[s], rows.length, rows.map(([f, p]) => problemRow(f, p)).join(""), `problems ${s}`) : ""; };
   return `<div class="head"><h1>Problems</h1><span class="muted small" title="Links, certificates, domains, CI and git are read ${CONF.refreshHours ? `every ${CONF.refreshHours} hours. Check now reads them again.` : "when you press Check now."}">${DATA.refresh?.running ? "Checking…" : `Checked ${ago(DATA.collected_at)}`}</span></div>
   ${searchNote()}
-  ${all.length ? group("bad") + group("warn") : `<div class="empty">${ws.length ? `Nothing here matches “${esc(state.q)}”.` : "Nothing needs you: no dead site, failing CI or lapsing domain."}</div>`}
+  ${all.length ? group("bad") + group("warn") : ws.length ? `<div class="empty">Nothing here matches “${esc(state.q)}”.</div>` : `<div class="empty calm">Nothing needs you: no dead site, failing CI or lapsing domain.</div>`}
   ${gone.length ? `<details class="card alldetails"><summary><h2>Dismissed <span class="n">${gone.length}</span></h2><span class="muted small">hidden by hand</span></summary>${gone.map(([f, p]) => problemRow(f, p, true)).join("")}</details>` : ""}`;
 }
 
