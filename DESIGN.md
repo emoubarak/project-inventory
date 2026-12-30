@@ -39,9 +39,13 @@ only broken or expiring states and the project icon carry color.
 - **Chrome (95 %)**: light rail `#f5f5f5`, canvas `#fcfcfc`, surface `#f1f1f2`; dark rail `#050505`,
   canvas `#09090b`, surface `#121215`, control `#1b1b1f`; hairline borders at 8% / 15% opacity; monochrome
   primary actions (`#fafafa` / `#09090b` inverted per theme).
-- **Open Canvas**: flat list sections, tables, and folded accordions sit directly on the canvas separated
-  by hairlines (no heavy bordered outer boxes). `--bg-surface` is reserved for project cards (`.pcard`),
-  KPI stat tiles (`.stat`), empty states, and toasts.
+- **Open Canvas**: headers and filters sit directly on the canvas without divider rules; the sidebar
+  footer separates with spacing, not a `border-top`. Flat list sections, tables, and folded accordions
+  keep hairline section separators (no heavy bordered outer boxes). The `--card` surface token (same
+  value as `--bg-surface`) is reserved for project cards (`.pcard`), KPI stat tiles (`.stat`), generic
+  empty states, and toasts. Status messages such as "Nothing needs you" are discreet inline dot plus
+  text, never full-width boxed banners. No text composer or working card is present in this UI, so the
+  floating composer pattern does not apply.
 - **Signature**: semantic severity dots and status pills (ok/warn/danger), project app icon, `Geist Mono`
   tabular figures.
 
