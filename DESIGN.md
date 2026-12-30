@@ -31,17 +31,19 @@ icons: "inline Lucide-style SVG, 1.6px stroke, 14/16px, currentColor"
 # Design System: project-inventory
 
 ## North Star
-A calm monochrome directory (Harness Design System v2.1 — Monochrome Precision): deep rail and open
-canvas, hairline-separated list sections, visual project cards on `--bg-surface`, zero decorative blue;
-only broken or expiring states and the project icon carry color.
+A calm monochrome directory (Harness Design System v2.1 - Monochrome Precision): deep rail and open
+canvas, list and detail sections spaced directly on the canvas, visual project cards on `--bg-surface`,
+zero decorative blue; only broken or expiring states and the project icon carry color.
 
 ## Chrome vs Moments
 - **Chrome (95 %)**: light rail `#f5f5f5`, canvas `#fcfcfc`, surface `#f1f1f2`; dark rail `#050505`,
   canvas `#09090b`, surface `#121215`, control `#1b1b1f`; hairline borders at 8% / 15% opacity; monochrome
   primary actions (`#fafafa` / `#09090b` inverted per theme).
-- **Open Canvas**: flat list sections, tables, and folded accordions sit directly on the canvas separated
-  by hairlines (no heavy bordered outer boxes). `--bg-surface` is reserved for project cards (`.pcard`),
-  KPI stat tiles (`.stat`), empty states, and toasts.
+- **Open Canvas**: flat list sections, tables, folded accordions, and project detail sections (`.card`)
+  sit directly on the canvas, separated by spacing or light row hairlines rather than header dividers or
+  heavy bordered outer boxes. `--bg-surface` is reserved for project cards (`.pcard`), KPI stat tiles
+  (`.stat`), generic empty states, and toasts. Exception: the calm status `.empty.calm` is an inline
+  transparent status with a colored dot, not a `--bg-surface` empty card.
 - **Signature**: semantic severity dots and status pills (ok/warn/danger), project app icon, `Geist Mono`
   tabular figures.
 
